@@ -283,24 +283,115 @@
   }
 
   // =========================================================================
-  // SPEECH SYNTHESIS (JAPANESE AUDIO)
+  // NATURAL JAPANESE VOICE ENGINE (3-TIER: NATIVE HUMAN STUDIO + NEURAL TTS + SMART FALLBACK)
   // =========================================================================
+  const HUMAN_KANA_CDN =
+    "https://huggingface.co/datasets/arsalan-anwari/kana-sounds/resolve/main/audio/";
+
+  // Exact mapping to verified native Japanese speaker MP3s (seion, dakuon, handakuon, yoon, tokushon)
+  const KANA_AUDIO_FILES = {
+    // Seion (46)
+    あ: "seion/a.mp3", い: "seion/i.mp3", う: "seion/u.mp3", え: "seion/e.mp3", お: "seion/o.mp3",
+    か: "seion/ka.mp3", き: "seion/ki.mp3", く: "seion/ku.mp3", け: "seion/ke.mp3", こ: "seion/ko.mp3",
+    さ: "seion/sa.mp3", し: "seion/shi.mp3", す: "seion/su.mp3", せ: "seion/se.mp3", そ: "seion/so.mp3",
+    た: "seion/ta.mp3", ち: "seion/chi.mp3", つ: "seion/tsu.mp3", て: "seion/te.mp3", と: "seion/to.mp3",
+    な: "seion/na.mp3", に: "seion/ni.mp3", ぬ: "seion/nu.mp3", ね: "seion/ne.mp3", の: "seion/no.mp3",
+    は: "seion/ha.mp3", ひ: "seion/hi.mp3", ふ: "seion/fu.mp3", へ: "seion/he.mp3", ほ: "seion/ho.mp3",
+    ま: "seion/ma.mp3", み: "seion/mi.mp3", む: "seion/mu.mp3", め: "seion/me.mp3", も: "seion/mo.mp3",
+    や: "seion/ya.mp3", ゆ: "seion/yu.mp3", よ: "seion/yo.mp3",
+    ら: "seion/ra.mp3", り: "seion/ri.mp3", る: "seion/ru.mp3", れ: "seion/re.mp3", ろ: "seion/ro.mp3",
+    わ: "seion/wa.mp3", を: "seion/wo.mp3", ん: "seion/n.mp3",
+    // Dakuon (20)
+    が: "dakuon/ga.mp3", ぎ: "dakuon/gi.mp3", ぐ: "dakuon/gu.mp3", げ: "dakuon/ge.mp3", ご: "dakuon/go.mp3",
+    ざ: "dakuon/za.mp3", じ: "dakuon/ji.mp3", ず: "dakuon/zu.mp3", ぜ: "dakuon/ze.mp3", ぞ: "dakuon/zo.mp3",
+    だ: "dakuon/da.mp3", ぢ: "dakuon/di.mp3", づ: "dakuon/du.mp3", で: "dakuon/de.mp3", ど: "dakuon/do.mp3",
+    ば: "dakuon/ba.mp3", び: "dakuon/bi.mp3", ぶ: "dakuon/bu.mp3", べ: "dakuon/be.mp3", ぼ: "dakuon/bo.mp3",
+    // Handakuon (5)
+    ぱ: "handakuon/pa.mp3", ぴ: "handakuon/pi.mp3", ぷ: "handakuon/pu.mp3", ぺ: "handakuon/pe.mp3", ぽ: "handakuon/po.mp3",
+    // Yoon (33)
+    きゃ: "yoon/kya.mp3", きゅ: "yoon/kyu.mp3", きょ: "yoon/kyo.mp3",
+    しゃ: "yoon/sya.mp3", しゅ: "yoon/syu.mp3", しょ: "yoon/syo.mp3",
+    ちゃ: "yoon/cya.mp3", ちゅ: "yoon/cyu.mp3", ちょ: "yoon/cyo.mp3",
+    にゃ: "yoon/nya.mp3", にゅ: "yoon/nyu.mp3", にょ: "yoon/nyo.mp3",
+    ひゃ: "yoon/hya.mp3", ひゅ: "yoon/hyu.mp3", ひょ: "yoon/hyo.mp3",
+    みゃ: "yoon/mya.mp3", みゅ: "yoon/myu.mp3", みょ: "yoon/myo.mp3",
+    りゃ: "yoon/rya.mp3", りゅ: "yoon/ryu.mp3", りょ: "yoon/ryo.mp3",
+    ぎゃ: "yoon/gya.mp3", ぎゅ: "yoon/gyu.mp3", ぎょ: "yoon/gyo.mp3",
+    じゃ: "yoon/zya.mp3", じゅ: "yoon/zyu.mp3", じょ: "yoon/zyo.mp3",
+    びゃ: "yoon/bya.mp3", びゅ: "yoon/byu.mp3", びょ: "yoon/byo.mp3",
+    ぴゃ: "yoon/pya.mp3", ぴゅ: "yoon/pyu.mp3", ぴょ: "yoon/pyo.mp3",
+    // Katakana Tokushon (foreign combos)
+    ファ: "tokushon/fa.mp3", フィ: "tokushon/fi.mp3", フェ: "tokushon/fe.mp3", フォ: "tokushon/fo.mp3",
+    ティ: "tokushon/ti.mp3", チェ: "tokushon/che.mp3", ディ: "tokushon/di.mp3",
+    ヴァ: "tokushon/va.mp3", ヴィ: "tokushon/vi.mp3", ヴ: "tokushon/vu.mp3", ヴェ: "tokushon/ve.mp3", ヴォ: "tokushon/vo.mp3",
+  };
+
+  function getHumanKanaUrl(text) {
+    if (!text) return null;
+    if (KANA_AUDIO_FILES[text]) return HUMAN_KANA_CDN + KANA_AUDIO_FILES[text];
+    const hira = convertKanaTwin(text, "hiragana");
+    if (hira && KANA_AUDIO_FILES[hira]) return HUMAN_KANA_CDN + KANA_AUDIO_FILES[hira];
+    return null;
+  }
+
   let jaVoice = null;
   let rowSpeakTimer = null;
+  let activeAudioEl = null;
+  let speakToken = 0;
+  const audioElCache = new Map();
+  const isLocalStatic =
+    location.protocol === "file:" ||
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "localhost";
+  let workerTtsOk = !isLocalStatic;
+
+  function scoreJapaneseVoice(v) {
+    if (!v || !v.lang || !v.lang.toLowerCase().startsWith("ja")) return -999;
+    const name = v.name || "";
+    let score = 10;
+    if (/online\s*\(natural\)|neural|natural/i.test(name)) score += 100;
+    else if (/google/i.test(name)) score += 85;
+    else if (/siri|enhanced|premium/i.test(name)) score += 75;
+    else if (/kyoko|o-ren|otoya|hattori|nanami|keita/i.test(name)) score += 45;
+    if (!v.localService) score += 20;
+    // Demote legacy robotic Windows SAPI5 voices
+    if (/haruka|ayumi|ichiro|sayaka/i.test(name) && !/natural|online|neural/i.test(name)) {
+      score -= 40;
+    }
+    return score;
+  }
 
   function loadVoices() {
     if (!("speechSynthesis" in window)) return;
     const voices = window.speechSynthesis.getVoices();
     if (!voices || !voices.length) return;
-    jaVoice =
-      voices.find((v) => v.lang === "ja-JP" && /google|kyoko|haruka|nanami|o-ren/i.test(v.name)) ||
-      voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("ja")) ||
-      null;
+    const jaVoices = voices
+      .filter((v) => v.lang && v.lang.toLowerCase().startsWith("ja"))
+      .sort((a, b) => scoreJapaneseVoice(b) - scoreJapaneseVoice(a));
+    jaVoice = jaVoices[0] || null;
   }
 
   if ("speechSynthesis" in window) {
     loadVoices();
     window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function stopActiveAudio() {
+    speakToken++;
+    if (activeAudioEl) {
+      try {
+        activeAudioEl.onended = null;
+        activeAudioEl.onerror = null;
+        activeAudioEl.pause();
+        activeAudioEl.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      activeAudioEl = null;
+    }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
   }
 
   function stopSpeakingRow() {
@@ -309,35 +400,155 @@
       clearTimeout(rowSpeakTimer);
       rowSpeakTimer = null;
     }
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
+    stopActiveAudio();
     document.querySelectorAll(".char-card.is-speaking").forEach((el) => el.classList.remove("is-speaking"));
     const btn = document.getElementById("btn-speak-row");
     if (btn) btn.innerHTML = `${ico("volume", 15)}<span>Dengar Baris</span>`;
   }
 
-  function speakJapanese(text, { rate = 0.92, onEnd = null, silentFail = false } = {}) {
+  function playAudioUrl(url, playbackRate, token) {
+    return new Promise((resolve, reject) => {
+      if (token !== speakToken) return resolve("cancelled");
+
+      let audio = audioElCache.get(url);
+      if (!audio) {
+        audio = new Audio();
+        audio.preload = "auto";
+        audio.src = url;
+        if (audioElCache.size > 160) {
+          const firstKey = audioElCache.keys().next().value;
+          audioElCache.delete(firstKey);
+        }
+        audioElCache.set(url, audio);
+      }
+
+      activeAudioEl = audio;
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch {
+        // ignore if metadata not loaded yet
+      }
+
+      if ("preservesPitch" in audio) audio.preservesPitch = true;
+      else if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+      audio.playbackRate = playbackRate;
+
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          reject(new Error("Audio load timeout"));
+        }
+      }, 4500);
+
+      audio.onended = () => {
+        clearTimeout(timer);
+        if (!settled) {
+          settled = true;
+          if (activeAudioEl === audio) activeAudioEl = null;
+          resolve("ended");
+        }
+      };
+
+      audio.onerror = () => {
+        clearTimeout(timer);
+        audioElCache.delete(url);
+        if (!settled) {
+          settled = true;
+          if (activeAudioEl === audio) activeAudioEl = null;
+          reject(new Error("Audio error"));
+        }
+      };
+
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            clearTimeout(timer);
+          })
+          .catch((err) => {
+            clearTimeout(timer);
+            if (!settled) {
+              settled = true;
+              if (activeAudioEl === audio) activeAudioEl = null;
+              reject(err);
+            }
+          });
+      }
+    });
+  }
+
+  function speakBrowserFallback(cleanText, rate, token, onEnd, silentFail) {
+    if (token !== speakToken) return;
     if (!("speechSynthesis" in window)) {
-      if (!silentFail) showToast("Browser ini belum mendukung fitur suara (Web Speech API).");
+      if (!silentFail) showToast("Browser ini belum mendukung pemutaran suara.");
       if (onEnd) onEnd();
       return;
     }
     try {
-      window.speechSynthesis.cancel();
-      const cleanText = text === "っ" ? "つ" : text === "ッ" ? "ツ" : text.replace(/\s+/g, "");
+      if (!jaVoice) loadVoices();
       const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = "ja-JP";
-      utter.rate = rate;
+      utter.rate = rate < 0.8 ? 0.68 : 0.96;
+      utter.pitch = 1.0;
       if (jaVoice) utter.voice = jaVoice;
-      if (onEnd) {
-        utter.onend = onEnd;
-        utter.onerror = onEnd;
-      }
+      const done = () => {
+        if (token === speakToken && onEnd) onEnd();
+      };
+      utter.onend = done;
+      utter.onerror = done;
       window.speechSynthesis.speak(utter);
     } catch {
-      if (onEnd) onEnd();
+      if (token === speakToken && onEnd) onEnd();
     }
+  }
+
+  async function speakJapanese(text, { rate = 0.92, onEnd = null, silentFail = false } = {}) {
+    stopActiveAudio();
+    const token = speakToken;
+    const raw = String(text || "").trim();
+    if (!raw) {
+      if (onEnd) onEnd();
+      return;
+    }
+
+    // Use first kanji option if entry has "・" (e.g. "暑い・熱い" -> "暑い")
+    const primary = raw.includes("・") ? raw.split("・")[0] : raw;
+    const cleanText =
+      primary === "っ" ? "つ" : primary === "ッ" ? "ツ" : primary.replace(/\s+/g, "");
+    const playbackRate = rate < 0.78 ? 0.72 : 1.0;
+
+    // Build ordered list of natural audio URLs
+    const candidateUrls = [];
+    const humanUrl = getHumanKanaUrl(cleanText);
+    if (humanUrl) {
+      candidateUrls.push({ url: humanUrl, isWorker: false });
+    }
+    if (workerTtsOk) {
+      candidateUrls.push({
+        url: `/api/tts?q=${encodeURIComponent(cleanText)}`,
+        isWorker: true,
+      });
+    }
+    candidateUrls.push({
+      url: `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encodeURIComponent(cleanText)}`,
+      isWorker: false,
+    });
+
+    for (const candidate of candidateUrls) {
+      if (token !== speakToken) return;
+      try {
+        const res = await playAudioUrl(candidate.url, playbackRate, token);
+        if (res === "ended" && token === speakToken && onEnd) onEnd();
+        return;
+      } catch {
+        if (candidate.isWorker) workerTtsOk = false;
+      }
+    }
+
+    // Offline / blocked network fallback -> highest-scored Neural/Natural browser voice
+    speakBrowserFallback(cleanText, rate, token, onEnd, silentFail);
   }
 
   // =========================================================================
@@ -1061,8 +1272,10 @@
           ? `<p class="dict-note">${ico("bulb", 13)}<span>${escapeHtml(item.note)}</span></p>`
           : "";
 
+        const speakPayload = item.kanji ? item.kanji.split("・")[0] : item.kana;
+
         return `
-          <article class="dict-card" data-entry-type="${item.type}" data-speak="${escapeHtml(item.kana)}" tabindex="0">
+          <article class="dict-card" data-entry-type="${item.type}" data-speak="${escapeHtml(speakPayload)}" tabindex="0">
             <div>
               <div class="dict-card-head">
                 <div class="dict-card-badges">
@@ -1073,16 +1286,16 @@
                   <button
                     type="button"
                     class="icon-square-btn"
-                    data-dict-audio="${escapeHtml(item.kana)}"
-                    data-dict-rate="0.9"
+                    data-dict-audio="${escapeHtml(speakPayload)}"
+                    data-dict-rate="0.92"
                     title="Dengar pengucapan normal"
                     aria-label="Dengar ${escapeHtml(item.romaji)}"
                   >${ico("volume", 15)}</button>
                   <button
                     type="button"
                     class="icon-square-btn"
-                    data-dict-audio="${escapeHtml(item.kana)}"
-                    data-dict-rate="0.62"
+                    data-dict-audio="${escapeHtml(speakPayload)}"
+                    data-dict-rate="0.65"
                     title="Dengar pengucapan pelan"
                     aria-label="Dengar pelan ${escapeHtml(item.romaji)}"
                   >${ico("slow", 15)}</button>
@@ -1526,7 +1739,7 @@
     document.getElementById("quiz-score-val").textContent = s.score;
     document.getElementById("quiz-streak-val").textContent = s.streak;
 
-    speakJapanese(s.currentItem.kana, { rate: 0.9, silentFail: true });
+    speakJapanese(s.currentItem.kanji || s.currentItem.kana, { rate: 0.92, silentFail: true });
 
     const fb = document.getElementById("quiz-feedback");
     const title = document.getElementById("feedback-title");
@@ -2220,7 +2433,8 @@
 
     document.getElementById("btn-quiz-audio").addEventListener("click", () => {
       if (!state.quizSession || !state.quizSession.currentItem) return;
-      speakJapanese(state.quizSession.currentItem.kana, { rate: 0.85 });
+      const cur = state.quizSession.currentItem;
+      speakJapanese(cur.kanji || cur.kana, { rate: 0.92 });
     });
 
     document.getElementById("btn-quiz-hint").addEventListener("click", () => {
