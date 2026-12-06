@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta
+    name="description"
+    content="Website belajar Hiragana & Katakana baris per baris, kombinasi kata progresif, serta kamus & percakapan sehari-hari Jepang (minimarket, restoran, transportasi) dengan desain dark neobrutalism ramah mobile."
+  />
+  <meta name="theme-color" content="#101217" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KANA·DOJO — Belajar Hiragana, Katakana &amp; Kamus Sehari-hari</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23E6B84C' stroke='%230A0B0E' stroke-width='5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38' font-weight='800' fill='%23121418' font-family='sans-serif'%3E%E3%81%82%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Space Grotesk, Space Mono, Noto Sans JP (Cetak) & Klee One (Tulis Tangan) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-kana-font="print" data-script="hiragana">
+  <!-- STATIC JAPANESE AMBIENT ORNAMENTS (SEIGAIHA, TAIYO+TORII, FUJI+WAVES, TATEGAKI SEAL) -->
+  <div class="jp-ambient-layer" aria-hidden="true">
+    <!-- Top-Right: Vermilion Sun, Kasumi Mist Bars, Torii Silhouette & Ume Blossoms -->
+    <svg class="jp-ornament jp-ornament-tr" viewBox="0 0 360 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="248" cy="96" r="68" fill="rgba(234, 125, 103, 0.10)" stroke="rgba(234, 125, 103, 0.30)" stroke-width="2"/>
+      <circle cx="248" cy="96" r="54" stroke="rgba(232, 188, 82, 0.16)" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <!-- Kasumi Mist Bars -->
+      <rect x="130" y="62" width="110" height="10" rx="5" fill="#0f1116" stroke="rgba(232, 188, 82, 0.28)" stroke-width="1.5"/>
+      <rect x="156" y="78" width="68" height="8" rx="4" fill="#0f1116" stroke="rgba(232, 188, 82, 0.20)" stroke-width="1.5"/>
+      <rect x="236" y="126" width="108" height="10" rx="5" fill="#0f1116" stroke="rgba(232, 188, 82, 0.26)" stroke-width="1.5"/>
+      <!-- Minimalist Torii Gate -->
+      <path d="M204 146C228 151 268 151 292 146" stroke="rgba(234, 125, 103, 0.36)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M212 157H284" stroke="rgba(234, 125, 103, 0.30)" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M224 149V196M272 149V196M248 149V157" stroke="rgba(234, 125, 103, 0.30)" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Static Sakura / Ume Motifs -->
+      <g stroke="rgba(232, 188, 82, 0.28)" stroke-width="1.4">
+        <circle cx="116" cy="112" r="5"/><circle cx="116" cy="112" r="1.5" fill="rgba(232, 188, 82, 0.28)"/>
+        <circle cx="148" cy="148" r="4"/><circle cx="316" cy="176" r="4.5"/>
+      </g>
+    </svg>
+
+    <!-- Bottom-Left: Geometric Mt. Fuji & Layered Seigaiha Waves -->
+    <svg class="jp-ornament jp-ornament-bl" viewBox="0 0 400 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Mt. Fuji Silhouette -->
+      <path d="M28 182L118 68H154L244 182" stroke="rgba(111, 182, 227, 0.26)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M97 95L118 68H154L175 95L158 88L145 98L136 87L123 97L111 89Z" fill="rgba(241, 236, 227, 0.07)" stroke="rgba(241, 236, 227, 0.24)" stroke-width="1.5" stroke-linejoin="round"/>
+      <!-- Kasumi Mist Bar -->
+      <rect x="172" y="106" width="114" height="9" rx="4.5" fill="#0f1116" stroke="rgba(111, 182, 227, 0.24)" stroke-width="1.5"/>
+      <!-- Layered Static Seigaiha Wave Fans -->
+      <g stroke="rgba(232, 188, 82, 0.25)" stroke-width="1.5">
+        <path d="M-10 230V210A44 44 0 0 1 78 210A44 44 0 0 1 166 210A44 44 0 0 1 254 210A44 44 0 0 1 342 210V230Z" fill="#0f1116"/>
+        <path d="M2 210A32 32 0 0 1 66 210M90 210A32 32 0 0 1 154 210M178 210A32 32 0 0 1 242 210M266 210A32 32 0 0 1 330 210"/>
+        <path d="M14 210A20 20 0 0 1 54 210M102 210A20 20 0 0 1 142 210M190 210A20 20 0 0 1 230 210M278 210A20 20 0 0 1 318 210"/>
+      </g>
+      <g stroke="rgba(111, 182, 227, 0.24)" stroke-width="1.5">
+        <path d="M34 230A44 44 0 0 1 122 230A44 44 0 0 1 210 230A44 44 0 0 1 298 230" fill="#0f1116"/>
+        <path d="M46 230A32 32 0 0 1 110 230M134 230A32 32 0 0 1 198 230M222 230A32 32 0 0 1 286 230"/>
+      </g>
+    </svg>
+
+    <!-- Wide-Screen Vertical Woodblock Cartouche + Hanko Seal -->
+    <div class="jp-tategaki-stamp">
+      <span class="jp-tategaki-text jp-text">仮名道場・日本語</span>
+      <span class="jp-hanko jp-text">道</span>
+    </div>
+  </div>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="brand-home" aria-label="Kembali ke Baris per Baris">
+        <span class="brand-badge jp-text" id="brand-badge-char" aria-hidden="true">あ</span>
+        <span class="brand-copy">
+          <span class="brand-name">KANA·DOJO</span>
+          <span class="brand-sub" id="brand-sub-text">ひらがな · STUDIO</span>
+        </span>
+      </button>
+
+      <!-- Desktop Recessed Navigation Dock -->
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <button type="button" class="nav-btn is-active" data-view="learn">
+          <span class="ico-slot" data-ico="nav-rows" data-size="15"></span>
+          <span>Baris</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="words">
+          <span class="ico-slot" data-ico="nav-words" data-size="15"></span>
+          <span>Kombinasi</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="dict">
+          <span class="ico-slot" data-ico="nav-dict" data-size="15"></span>
+          <span>Kamus</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="quiz">
+          <span class="ico-slot" data-ico="nav-quiz" data-size="15"></span>
+          <span>Kuis</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="chart">
+          <span class="ico-slot" data-ico="nav-chart" data-size="15"></span>
+          <span>Tabel</span>
+        </button>
+      </nav>
+
+      <!-- Right Utility Controls -->
+      <div class="topbar-tools">
+        <div class="script-switcher" role="group" aria-label="Pilih aksara Hiragana atau Katakana">
+          <button type="button" class="script-btn is-active" data-script="hiragana" aria-pressed="true">
+            <span class="jp-text">あ</span>
+            <span class="script-btn-label">Hiragana</span>
+          </button>
+          <button type="button" class="script-btn" data-script="katakana" aria-pressed="false">
+            <span class="jp-text">ア</span>
+            <span class="script-btn-label">Katakana</span>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="tool-pill"
+          id="toggle-font-btn"
+          title="Ganti gaya huruf antara cetak komputer dan tulisan tangan buku pelajaran"
+        >
+          <span class="ico-slot" data-ico="font" data-size="14"></span>
+          <strong id="font-mode-label">Cetak</strong>
+        </button>
+
+        <div class="progress-chip" id="global-progress-chip" title="Progres baris dikuasai">
+          <span class="progress-dot"></span>
+          <span id="global-progress-text">あ 0 · ア 0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: BELAJAR BARIS PER BARIS (HIRAGANA & KATAKANA)                 -->
+    <!-- ===================================================================== -->
+    <section id="view-learn" class="view is-active" aria-label="Belajar Kana Baris per Baris">
+      <div class="learn-layout">
+        <!-- Sidebar / Mobile Strip Daftar Baris -->
+        <aside class="row-sidebar" aria-label="Pilih baris aksara">
+          <div class="sidebar-head">
+            <div class="sidebar-head-row">
+              <h2 class="sidebar-title" id="sidebar-script-title">Peta Hiragana</h2>
+              <span class="sidebar-count-pill" id="sidebar-count-pill">0/17</span>
+            </div>
+            <div class="sidebar-progress-track" aria-hidden="true">
+              <div class="sidebar-progress-fill" id="sidebar-progress-fill"></div>
+            </div>
+            <p class="sidebar-caption" id="sidebar-progress-caption">Mulai dari baris vokal dasar, lanjut bertahap.</p>
+          </div>
+          <div id="row-nav-list" class="row-nav-list"></div>
+        </aside>
+
+        <!-- Konten Baris Aktif -->
+        <div class="lesson-stage">
+          <!-- Hero Baris Aktif (Compact 2-Zone Editorial Header) -->
+          <div class="brutal-card card-hero lesson-hero" id="lesson-hero">
+            <div class="lesson-hero-top">
+              <div class="lesson-hero-copy">
+                <div class="eyebrow-bar">
+                  <span class="tag-pill tag-script" id="lesson-script-badge">HIRAGANA</span>
+                  <span class="eyebrow-sep" aria-hidden="true">/</span>
+                  <span class="eyebrow-text" id="lesson-group-badge">Dasar (Gojūon)</span>
+                  <span class="eyebrow-sep" aria-hidden="true">·</span>
+                  <span class="eyebrow-mono" id="lesson-range-badge">a · i · u · e · o</span>
+                </div>
+                <h1 class="lesson-title">
+                  <span id="lesson-title-text">Baris A</span>
+                  <span class="lesson-jp jp-text" id="lesson-jp-title">あ行</span>
+                </h1>
+                <p class="lesson-desc" id="lesson-desc-text"></p>
+              </div>
+              <div class="lesson-actions">
+                <button type="button" class="brutal-btn btn-accent" id="btn-quiz-row">
+                  <span class="ico-slot" data-ico="bolt" data-size="16"></span>
+                  <span>Kuis Baris</span>
+                </button>
+                <div class="lesson-actions-secondary">
+                  <button type="button" class="brutal-btn btn-secondary btn-sm" id="btn-speak-row">
+                    <span class="ico-slot" data-ico="volume" data-size="15"></span>
+                    <span>Dengar Baris</span>
+                  </button>
+                  <button type="button" class="brutal-btn btn-master-toggle btn-sm" id="btn-master-row">
+                    <span id="master-row-icon" class="ico-slot" data-ico="circle" data-size="15"></span>
+                    <span id="master-row-label">Tandai Dikuasai</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lesson-tip" id="lesson-tip-box">
+              <span class="tip-icon" aria-hidden="true">
+                <span class="ico-slot" data-ico="bulb" data-size="15"></span>
+              </span>
+              <p id="lesson-tip-text"></p>
+            </div>
+          </div>
+
+          <!-- Grid Kartu Huruf Baris Ini -->
+          <div class="section-bar">
+            <div class="section-title-group">
+              <span class="section-kicker">01</span>
+              <h2 class="section-heading">Huruf di Baris Ini</h2>
+            </div>
+            <label class="brutal-toggle">
+              <input type="checkbox" id="toggle-hide-char-romaji" />
+              <span class="toggle-box"></span>
+              <span>Sembunyikan Romaji</span>
+            </label>
+          </div>
+          <div id="char-cards-grid" class="char-cards-grid" role="listbox" aria-label="Huruf dalam baris aktif"></div>
+
+          <!-- Inspector Detail Huruf + Papan Tulis -->
+          <div class="inspector-grid">
+            <!-- Detail Huruf Terpilih -->
+            <div class="brutal-card inspector-detail" id="char-inspector">
+              <div class="inspector-top">
+                <div class="inspector-kana-box">
+                  <span class="inspector-kana jp-text" id="inspect-kana">あ</span>
+                </div>
+                <div class="inspector-meta">
+                  <div class="inspector-romaji-row">
+                    <span class="inspector-romaji" id="inspect-romaji">a</span>
+                    <div class="audio-pill-group">
+                      <button type="button" class="brutal-btn btn-sky btn-sm" id="btn-speak-char">
+                        <span class="ico-slot" data-ico="volume" data-size="15"></span>
+                        <span>Dengar</span>
+                      </button>
+                      <button type="button" class="brutal-btn btn-ghost btn-sm" id="btn-speak-slow" title="Dengar lebih pelan">
+                        <span class="ico-slot" data-ico="slow" data-size="15"></span>
+                        <span>Pelan</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="inspector-stats">
+                    <span class="mini-stat">Coretan <strong id="inspect-strokes">3</strong></span>
+                    <span class="mini-stat">Asal <strong class="jp-text" id="inspect-origin">安</strong></span>
+                    <button
+                      type="button"
+                      class="mini-stat mini-stat-btn"
+                      id="btn-inspect-pair"
+                      title="Klik untuk loncat ke huruf pasangannya"
+                      hidden
+                    >
+                      <span class="ico-slot" data-ico="swap" data-size="13"></span>
+                      <span id="inspect-pair-label">Katakana</span>
+                      <strong class="jp-text" id="inspect-pair-char">ア</strong>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="inspector-info-blocks">
+                <div class="info-box">
+                  <span class="info-label">
+                    <span class="ico-slot" data-ico="volume" data-size="12"></span>
+                    CARA BACA
+                  </span>
+                  <p id="inspect-pronunciation"></p>
+                </div>
+                <div class="info-box info-box-mnemonic">
+                  <span class="info-label">
+                    <span class="ico-slot" data-ico="bulb" data-size="12"></span>
+                    JEMBATAN KELEDAI
+                  </span>
+                  <p id="inspect-mnemonic"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Papan Latihan Tulis (Canvas Studio) -->
+            <div class="brutal-card draw-panel">
+              <div class="draw-header">
+                <div class="draw-title-wrap">
+                  <span class="draw-badge-ico">
+                    <span class="ico-slot" data-ico="pen" data-size="15"></span>
+                  </span>
+                  <div>
+                    <h3 class="draw-title">Latihan Tulis</h3>
+                    <p class="draw-sub">Ikuti bayangan dengan jari atau mouse</p>
+                  </div>
+                </div>
+                <div class="draw-controls">
+                  <button type="button" class="brutal-btn btn-ghost btn-sm" id="btn-toggle-guide" aria-pressed="true" title="Tampilkan atau sembunyikan bayangan huruf">
+                    <span class="ico-slot" data-ico="eye" data-size="14"></span>
+                    <span>Panduan</span>
+                  </button>
+                  <button type="button" class="brutal-btn btn-ghost btn-sm" id="btn-clear-canvas" title="Bersihkan kanvas">
+                    <span class="ico-slot" data-ico="eraser" data-size="14"></span>
+                    <span>Hapus</span>
+                  </button>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <div class="canvas-corners" aria-hidden="true"></div>
+                <span class="jp-hanko jp-hanko-sm canvas-hanko jp-text" aria-hidden="true">書</span>
+                <div class="canvas-guide-grid" aria-hidden="true"></div>
+                <span class="canvas-watermark jp-text" id="canvas-watermark" aria-hidden="true">あ</span>
+                <canvas id="draw-canvas" width="260" height="260" aria-label="Kanvas latihan menulis huruf Jepang"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kombinasi Kata Khusus Baris Ini -->
+          <div class="brutal-card row-words-card">
+            <div class="row-words-header">
+              <div>
+                <div class="section-title-group">
+                  <span class="section-kicker section-kicker-mint">02</span>
+                  <h2 class="section-heading">Kombinasi Kata — <span id="row-words-title">Baris A</span></h2>
+                </div>
+                <p class="muted-note">
+                  Hanya memakai <span class="legend-chip legend-new">huruf baru</span> di baris ini dan
+                  <span class="legend-chip legend-prev">huruf sebelumnya</span>. Ketuk kartu untuk dengar &amp; intip jawaban.
+                </p>
+              </div>
+              <div class="word-toggles">
+                <label class="brutal-toggle">
+                  <input type="checkbox" id="toggle-row-word-romaji" />
+                  <span class="toggle-box"></span>
+                  <span>Tutup Romaji</span>
+                </label>
+                <label class="brutal-toggle">
+                  <input type="checkbox" id="toggle-row-word-meaning" />
+                  <span class="toggle-box"></span>
+                  <span>Tutup Arti</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="row-words-grid" class="words-grid"></div>
+          </div>
+
+          <!-- Navigasi Baris Sebelumnya / Berikutnya -->
+          <div class="lesson-footer-nav">
+            <button type="button" class="brutal-btn btn-secondary" id="btn-prev-row">
+              <span class="ico-slot" data-ico="arrow-left" data-size="16"></span>
+              <span id="prev-row-label">Sebelumnya</span>
+            </button>
+            <span class="lesson-step-indicator" id="lesson-step-indicator">1 / 17</span>
+            <button type="button" class="brutal-btn btn-accent" id="btn-next-row">
+              <span id="next-row-label">Berikutnya</span>
+              <span class="ico-slot" data-ico="arrow-right" data-size="16"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: LAB KOMBINASI KATA & KALIMAT                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-words" class="view" aria-label="Kombinasi Kata dan Frasa">
+      <div class="brutal-card card-hero lab-filter-card">
+        <div class="lab-filter-top">
+          <div>
+            <div class="eyebrow-bar">
+              <span class="tag-pill tag-script" id="lab-script-badge">HIRAGANA</span>
+              <span class="eyebrow-sep" aria-hidden="true">/</span>
+              <span class="eyebrow-text">LAB KOMBINASI KATA</span>
+            </div>
+            <h1 class="page-title">Rangkai &amp; Baca Kata Sesuai Baris Pilihanmu</h1>
+            <p class="muted-note">
+              Pilih baris yang sudah dipelajari — sistem otomatis membuka semua kata &amp; frasa yang tersusun hanya dari baris tersebut.
+            </p>
+          </div>
+          <div class="lab-presets">
+            <button type="button" class="brutal-btn btn-ghost btn-sm" data-preset="a-ka">A + KA</button>
+            <button type="button" class="brutal-btn btn-ghost btn-sm" data-preset="mastered">Dikuasai</button>
+            <button type="button" class="brutal-btn btn-ghost btn-sm" data-preset="basic">Dasar</button>
+            <button type="button" class="brutal-btn btn-ghost btn-sm" data-preset="all">Semua</button>
+          </div>
+        </div>
+
+        <div id="lab-row-chips" class="chip-grid" role="group" aria-label="Filter baris aksara"></div>
+
+        <div class="lab-filter-footer">
+          <div class="lab-summary-text" id="lab-summary-text">Terbuka: 0 kata &amp; 0 frasa</div>
+          <div class="lab-mode-actions">
+            <div class="segmented-control" role="tablist" aria-label="Mode tampilan lab kata">
+              <button type="button" class="seg-btn is-active" data-lab-tab="list">Daftar Kata</button>
+              <button type="button" class="seg-btn" data-lab-tab="flashcard">Flashcard</button>
+              <button type="button" class="seg-btn" data-lab-tab="phrases">Frasa</button>
+            </div>
+            <button type="button" class="brutal-btn btn-accent btn-sm" id="btn-quiz-lab-words">
+              <span class="ico-slot" data-ico="bolt" data-size="14"></span>
+              <span>Kuis Kata Ini</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Daftar Kata -->
+      <div id="lab-panel-list" class="lab-panel is-active">
+        <div class="section-bar">
+          <div class="search-wrap">
+            <span class="search-ico" aria-hidden="true">
+              <span class="ico-slot" data-ico="search" data-size="16"></span>
+            </span>
+            <input
+              type="search"
+              id="lab-search-input"
+              class="brutal-input has-icon"
+              placeholder="Cari romaji, arti, atau kana..."
+              aria-label="Cari kombinasi kata"
+            />
+          </div>
+          <div class="word-toggles">
+            <label class="brutal-toggle">
+              <input type="checkbox" id="toggle-lab-romaji" />
+              <span class="toggle-box"></span>
+              <span>Tutup Romaji</span>
+            </label>
+            <label class="brutal-toggle">
+              <input type="checkbox" id="toggle-lab-meaning" />
+              <span class="toggle-box"></span>
+              <span>Tutup Arti</span>
+            </label>
+          </div>
+        </div>
+        <div id="lab-words-grid" class="words-grid"></div>
+      </div>
+
+      <!-- Sub-tab: Flashcard -->
+      <div id="lab-panel-flashcard" class="lab-panel">
+        <div class="flashcard-stage">
+          <div class="flashcard-topbar">
+            <span class="tag-pill tag-mono" id="fc-counter">1 / 10</span>
+            <button type="button" class="brutal-btn btn-ghost btn-sm" id="btn-fc-shuffle">
+              <span class="ico-slot" data-ico="shuffle" data-size="14"></span>
+              <span>Acak Kartu</span>
+            </button>
+          </div>
+          <div class="brutal-card card-hero flashcard" id="flashcard-box" tabindex="0" role="button" aria-label="Ketuk untuk balik flashcard">
+            <div class="fc-badge" id="fc-row-badge">Baris A</div>
+            <div class="fc-kana jp-text" id="fc-kana">あい</div>
+            <div class="fc-hint" id="fc-hint">Ketuk kartu atau tekan Spasi untuk lihat cara baca &amp; arti</div>
+            <div class="fc-reveal" id="fc-reveal" hidden>
+              <div class="fc-romaji" id="fc-romaji">ai</div>
+              <div class="fc-meaning" id="fc-meaning">cinta</div>
+            </div>
+            <button type="button" class="brutal-btn btn-sky btn-sm fc-audio-btn" id="btn-fc-audio">
+              <span class="ico-slot" data-ico="volume" data-size="15"></span>
+              <span>Dengar Pengucapan</span>
+            </button>
+          </div>
+          <div class="flashcard-controls">
+            <button type="button" class="brutal-btn btn-secondary" id="btn-fc-prev">
+              <span class="ico-slot" data-ico="arrow-left" data-size="15"></span>
+              <span>Sebelumnya</span>
+            </button>
+            <button type="button" class="brutal-btn btn-accent" id="btn-fc-flip">
+              <span class="ico-slot" data-ico="flip" data-size="15"></span>
+              <span>Balik Kartu</span>
+            </button>
+            <button type="button" class="brutal-btn btn-secondary" id="btn-fc-next">
+              <span>Berikutnya</span>
+              <span class="ico-slot" data-ico="arrow-right" data-size="15"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-tab: Frasa & Kalimat Pendek -->
+      <div id="lab-panel-phrases" class="lab-panel">
+        <div class="section-bar">
+          <p class="muted-note">
+            Latihan membaca gabungan beberapa kata nyata — klik tombol suara untuk mendengar intonasi alaminya.
+          </p>
+          <label class="brutal-toggle">
+            <input type="checkbox" id="toggle-phrase-romaji" />
+            <span class="toggle-box"></span>
+            <span>Tutup Romaji</span>
+          </label>
+        </div>
+        <div id="lab-phrases-grid" class="phrases-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: KAMUS & SITUASI SEHARI-HARI (STREAMLINED ABOVE-THE-FOLD)      -->
+    <!-- ===================================================================== -->
+    <section id="view-dict" class="view" aria-label="Kamus dan Percakapan Sehari-hari Jepang">
+      <div class="brutal-card card-hero dict-hero-card">
+        <div class="dict-hero-top">
+          <div>
+            <div class="eyebrow-bar">
+              <span class="tag-pill tag-mint">KAMUS PRAKTIS</span>
+              <span class="eyebrow-sep" aria-hidden="true">/</span>
+              <span class="eyebrow-mono" id="dict-total-badge">136 Entri · 7 Situasi</span>
+            </div>
+            <h1 class="page-title" id="dict-cat-title">Minimarket (Konbini) · コンビニ</h1>
+            <p class="muted-note" id="dict-cat-desc"></p>
+          </div>
+          <button type="button" class="brutal-btn btn-accent" id="btn-quiz-dict-cat">
+            <span class="ico-slot" data-ico="bolt" data-size="16"></span>
+            <span>Kuis Kategori Ini</span>
+          </button>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="dict-category-pills" class="dict-cat-strip" role="tablist" aria-label="Kategori kamus"></div>
+      </div>
+
+      <!-- Unified Compact Search + Filter Bar -->
+      <div class="dict-toolbar">
+        <div class="search-wrap">
+          <span class="search-ico" aria-hidden="true">
+            <span class="ico-slot" data-ico="search" data-size="16"></span>
+          </span>
+          <input
+            type="search"
+            id="dict-search-input"
+            class="brutal-input has-icon"
+            placeholder="Cari: kantong, kasir, ramen..."
+            aria-label="Cari di kamus Jepang"
+          />
+        </div>
+        <div class="dict-toolbar-right">
+          <div class="segmented-control" id="dict-type-filter" role="group" aria-label="Filter tipe entri">
+            <button type="button" class="seg-btn is-active" data-dict-type="all">Semua</button>
+            <button type="button" class="seg-btn" data-dict-type="word">Kata</button>
+            <button type="button" class="seg-btn" data-dict-type="phrase">Kalimat</button>
+            <button type="button" class="seg-btn" data-dict-type="cashier">Kasir</button>
+          </div>
+          <div class="word-toggles">
+            <label class="brutal-toggle">
+              <input type="checkbox" id="toggle-dict-romaji" />
+              <span class="toggle-box"></span>
+              <span>Tutup Romaji</span>
+            </label>
+            <label class="brutal-toggle">
+              <input type="checkbox" id="toggle-dict-meaning" />
+              <span class="toggle-box"></span>
+              <span>Tutup Arti</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div id="dict-entries-grid" class="dict-grid"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: KUIS LATIHAN (5 MODES: HIRAGANA, KATAKANA, BOTH & KAMUS)      -->
+    <!-- ===================================================================== -->
+    <section id="view-quiz" class="view" aria-label="Kuis Latihan">
+      <!-- Setup Screen -->
+      <div id="quiz-setup-panel" class="brutal-card card-hero quiz-setup-card">
+        <div class="eyebrow-bar">
+          <span class="tag-pill tag-coral">MODE LATIHAN</span>
+          <span class="eyebrow-sep" aria-hidden="true">/</span>
+          <span class="eyebrow-text">5 MODE INTERAKTIF</span>
+        </div>
+        <h1 class="page-title">Uji Hafalan Huruf, Kombinasi Kata &amp; Kamus</h1>
+        <p class="muted-note">Pilih mode kuis dan cakupan materi — dukung Hiragana, Katakana, campuran keduanya, hingga kosakata minimarket.</p>
+
+        <div class="quiz-config-grid">
+          <div class="config-block">
+            <h2 class="config-title">1. Pilih Mode Kuis</h2>
+            <div class="option-stack" id="quiz-type-options">
+              <button type="button" class="choice-card is-selected" data-quiz-type="kana-to-romaji">
+                <span class="choice-ico"><span class="ico-slot" data-ico="cards" data-size="18"></span></span>
+                <span class="choice-copy">
+                  <strong>Pilihan Ganda (Kana → Romaji)</strong>
+                  <span>Lihat huruf Kana, pilih bunyi romaji yang benar</span>
+                </span>
+              </button>
+              <button type="button" class="choice-card" data-quiz-type="type-kana">
+                <span class="choice-ico"><span class="ico-slot" data-ico="keyboard" data-size="18"></span></span>
+                <span class="choice-copy">
+                  <strong>Ketik Romaji (Kana → Ketik)</strong>
+                  <span>Latihan refleks cepat seperti mengetik bahasa Jepang</span>
+                </span>
+              </button>
+              <button type="button" class="choice-card" data-quiz-type="romaji-to-kana">
+                <span class="choice-ico"><span class="ico-slot" data-ico="target" data-size="18"></span></span>
+                <span class="choice-copy">
+                  <strong>Tebak Bentuk (Romaji → Kana)</strong>
+                  <span>Lihat romaji, pilih huruf Hiragana/Katakana yang tepat</span>
+                </span>
+              </button>
+              <button type="button" class="choice-card" data-quiz-type="read-word">
+                <span class="choice-ico"><span class="ico-slot" data-ico="layers" data-size="18"></span></span>
+                <span class="choice-copy">
+                  <strong>Baca Kombinasi Kata (Ketik Romaji)</strong>
+                  <span>Baca kata utuh seperti さくら atau コーヒー</span>
+                </span>
+              </button>
+              <button type="button" class="choice-card" data-quiz-type="dict-meaning">
+                <span class="choice-ico"><span class="ico-slot" data-ico="nav-dict" data-size="18"></span></span>
+                <span class="choice-copy">
+                  <strong>Kuis Kamus Sehari-hari (Kana → Arti)</strong>
+                  <span>Latih kosakata minimarket, salam, restoran &amp; situasi nyata</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="config-block">
+            <!-- Panel Cakupan Aksara & Baris -->
+            <div id="quiz-kana-scope-block">
+              <h2 class="config-title">2. Aksara yang Diuji</h2>
+              <div class="segmented-control" id="quiz-script-options">
+                <button type="button" class="seg-btn is-active" data-quiz-script="hiragana">Hiragana</button>
+                <button type="button" class="seg-btn" data-quiz-script="katakana">Katakana</button>
+                <button type="button" class="seg-btn" data-quiz-script="both">Campuran H+K</button>
+              </div>
+
+              <h2 class="config-title config-title-spaced">3. Cakupan Baris</h2>
+              <div class="scope-presets">
+                <button type="button" class="brutal-btn btn-ghost btn-sm" data-quiz-scope="active">Baris Aktif</button>
+                <button type="button" class="brutal-btn btn-ghost btn-sm" data-quiz-scope="mastered">Dikuasai</button>
+                <button type="button" class="brutal-btn btn-ghost btn-sm" data-quiz-scope="basic">Dasar</button>
+                <button type="button" class="brutal-btn btn-ghost btn-sm" data-quiz-scope="all">Semua</button>
+              </div>
+              <div id="quiz-row-chips" class="chip-grid chip-grid-compact"></div>
+            </div>
+
+            <!-- Panel Cakupan Kategori Kamus -->
+            <div id="quiz-dict-scope-block" hidden>
+              <h2 class="config-title">2. Pilih Kategori Kamus</h2>
+              <div id="quiz-dict-cat-chips" class="chip-grid chip-grid-compact"></div>
+            </div>
+
+            <h2 class="config-title config-title-spaced">Jumlah Soal</h2>
+            <div class="segmented-control" id="quiz-count-options">
+              <button type="button" class="seg-btn is-active" data-count="10">10 Soal</button>
+              <button type="button" class="seg-btn" data-count="20">20 Soal</button>
+              <button type="button" class="seg-btn" data-count="0">Tanpa Batas</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-start-bar">
+          <span class="muted-note" id="quiz-pool-info">Siap menguji 5 huruf dari 1 baris.</span>
+          <button type="button" class="brutal-btn btn-accent btn-lg" id="btn-start-quiz">
+            <span>Mulai Kuis Sekarang</span>
+            <span class="ico-slot" data-ico="arrow-right" data-size="18"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Quiz Arena -->
+      <div id="quiz-active-panel" class="quiz-arena" hidden>
+        <div class="quiz-hud brutal-card">
+          <div class="hud-left">
+            <button type="button" class="brutal-btn btn-ghost btn-sm" id="btn-exit-quiz">
+              <span class="ico-slot" data-ico="arrow-left" data-size="14"></span>
+              <span>Selesai</span>
+            </button>
+            <span class="tag-pill tag-mono" id="quiz-progress-label">Soal 1 / 10</span>
+          </div>
+          <div class="hud-stats">
+            <span class="hud-badge hud-mint">
+              <span class="ico-slot" data-ico="check-circle" data-size="14"></span>
+              <strong id="quiz-score-val">0</strong>
+            </span>
+            <span class="hud-badge hud-amber">
+              <span class="ico-slot" data-ico="flame" data-size="14"></span>
+              <strong id="quiz-streak-val">0</strong>
+            </span>
+          </div>
+          <div class="quiz-progress-bar" aria-hidden="true">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="brutal-card card-hero quiz-question-card">
+          <div class="quiz-q-top">
+            <span class="tag-pill tag-mono" id="quiz-q-tag">TEBAK ROMAJI</span>
+            <div class="quiz-q-actions">
+              <button type="button" class="brutal-btn btn-ghost btn-sm" id="btn-quiz-audio">
+                <span class="ico-slot" data-ico="volume" data-size="14"></span>
+                <span>Audio</span>
+              </button>
+              <button type="button" class="brutal-btn btn-ghost btn-sm" id="btn-quiz-hint">
+                <span class="ico-slot" data-ico="bulb" data-size="14"></span>
+                <span>Petunjuk</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="quiz-prompt jp-text" id="quiz-prompt-display">あ</div>
+          <div class="quiz-subprompt" id="quiz-subprompt" hidden></div>
+          <div class="quiz-hint-box" id="quiz-hint-box" hidden></div>
+
+          <!-- Multiple Choice Container -->
+          <div id="quiz-choices-grid" class="quiz-choices-grid"></div>
+
+          <!-- Typing Input Container -->
+          <form id="quiz-type-form" class="quiz-type-form" hidden>
+            <input
+              type="text"
+              id="quiz-type-input"
+              class="brutal-input quiz-type-input"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Ketik romaji + Enter..."
+              aria-label="Ketik jawaban romaji"
+            />
+            <button type="submit" class="brutal-btn btn-accent">Cek Jawaban</button>
+          </form>
+
+          <!-- Feedback Banner -->
+          <div id="quiz-feedback" class="quiz-feedback" hidden>
+            <div class="feedback-copy">
+              <strong id="feedback-title">Benar!</strong>
+              <p id="feedback-detail"></p>
+            </div>
+            <button type="button" class="brutal-btn btn-secondary" id="btn-quiz-next">
+              <span id="quiz-next-label">Lanjut (Enter)</span>
+              <span class="ico-slot" data-ico="arrow-right" data-size="15"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Summary Screen -->
+      <div id="quiz-result-panel" class="brutal-card card-hero quiz-result-card" hidden>
+        <span class="tag-pill tag-mint">KUIS SELESAI</span>
+        <h2 class="page-title" id="result-headline">Kerja Bagus!</h2>
+
+        <div class="result-stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">AKURASI</span>
+            <strong class="stat-big" id="result-accuracy">100%</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">SKOR BENAR</span>
+            <strong class="stat-big" id="result-score">10/10</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">STREAK TERBAIK</span>
+            <strong class="stat-big" id="result-streak">10</strong>
+          </div>
+        </div>
+
+        <div id="result-mistakes-wrap" class="result-mistakes" hidden>
+          <h3>Perlu Diulang Lagi:</h3>
+          <div id="result-mistakes-list" class="mistakes-grid"></div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="brutal-btn btn-accent" id="btn-quiz-retry">Ulangi Kuis</button>
+          <button type="button" class="brutal-btn btn-coral-outline" id="btn-quiz-retry-mistakes" hidden>
+            Latih yang Salah Saja
+          </button>
+          <button type="button" class="brutal-btn btn-secondary" id="btn-quiz-back-setup">Ganti Pengaturan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: TABEL LENGKAP GOJŪON (HIRAGANA & KATAKANA)                    -->
+    <!-- ===================================================================== -->
+    <section id="view-chart" class="view" aria-label="Tabel Lengkap Aksara">
+      <div class="brutal-card card-hero chart-header-card">
+        <div>
+          <div class="eyebrow-bar">
+            <span class="tag-pill tag-script" id="chart-script-badge">HIRAGANA</span>
+            <span class="eyebrow-sep" aria-hidden="true">/</span>
+            <span class="eyebrow-text">REFERENSI LENGKAP</span>
+          </div>
+          <h1 class="page-title" id="chart-page-title">Peta Lengkap Hiragana</h1>
+          <p class="muted-note">
+            Ketuk huruf mana saja untuk dengar suaranya, cek pasangannya, dan baca jembatan keledai. Titik hijau menandakan baris dikuasai.
+          </p>
+        </div>
+        <div class="chart-controls">
+          <label class="brutal-toggle">
+            <input type="checkbox" id="toggle-chart-romaji" />
+            <span class="toggle-box"></span>
+            <span>Sembunyikan Romaji</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="brutal-card chart-section-card">
+        <div class="section-title-group" style="margin-bottom: 0.9rem;">
+          <span class="section-kicker">01</span>
+          <h2 class="section-heading" id="chart-sec1-title">Huruf Dasar (Gojūon · 46 Huruf)</h2>
+        </div>
+        <div id="chart-basic-grid" class="kana-matrix"></div>
+      </div>
+
+      <div class="brutal-card chart-section-card">
+        <div class="section-title-group" style="margin-bottom: 0.9rem;">
+          <span class="section-kicker">02</span>
+          <h2 class="section-heading">Dakuten &amp; Handakuten (゛・゜ · 25 Huruf)</h2>
+        </div>
+        <div id="chart-dakuten-grid" class="kana-matrix"></div>
+      </div>
+
+      <div class="brutal-card chart-section-card">
+        <div class="section-title-group" style="margin-bottom: 0.9rem;">
+          <span class="section-kicker">03</span>
+          <h2 class="section-heading" id="chart-sec3-title">Kombinasi Bunyi (Yōon)</h2>
+        </div>
+        <div id="chart-yoon-grid" class="yoon-matrix"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (CUSTOM SVG ICONS) -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi mobile">
+    <button type="button" class="mnav-btn is-active" data-view="learn">
+      <span class="mnav-icon"><span class="ico-slot" data-ico="nav-rows" data-size="20"></span></span>
+      <span class="mnav-label">Baris</span>
+    </button>
+    <button type="button" class="mnav-btn" data-view="words">
+      <span class="mnav-icon"><span class="ico-slot" data-ico="nav-words" data-size="20"></span></span>
+      <span class="mnav-label">Kata</span>
+    </button>
+    <button type="button" class="mnav-btn" data-view="dict">
+      <span class="mnav-icon"><span class="ico-slot" data-ico="nav-dict" data-size="20"></span></span>
+      <span class="mnav-label">Kamus</span>
+    </button>
+    <button type="button" class="mnav-btn" data-view="quiz">
+      <span class="mnav-icon"><span class="ico-slot" data-ico="nav-quiz" data-size="20"></span></span>
+      <span class="mnav-label">Kuis</span>
+    </button>
+    <button type="button" class="mnav-btn" data-view="chart">
+      <span class="mnav-icon"><span class="ico-slot" data-ico="nav-chart" data-size="20"></span></span>
+      <span class="mnav-label">Tabel</span>
+    </button>
+  </nav>
+
+  <!-- POPUP DETAIL HURUF (UNTUK TAB TABEL) -->
+  <div id="chart-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-kana">
+    <div class="brutal-card card-hero modal-card">
+      <button type="button" class="modal-close" id="btn-close-modal" aria-label="Tutup">
+        <span class="ico-slot" data-ico="close" data-size="16"></span>
+      </button>
+      <div class="modal-top">
+        <div class="modal-kana jp-text" id="modal-kana">あ</div>
+        <div>
+          <div class="modal-romaji" id="modal-romaji">a</div>
+          <div class="modal-row-tag" id="modal-row-tag">Baris A · あ行</div>
+          <div class="modal-actions-inline">
+            <button type="button" class="brutal-btn btn-sky btn-sm" id="btn-modal-audio">
+              <span class="ico-slot" data-ico="volume" data-size="14"></span>
+              <span>Dengar</span>
+            </button>
+            <span class="mini-stat" id="modal-pair-chip" hidden>
+              Pasangan <strong class="jp-text" id="modal-pair-char">ア</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <span class="info-label">CARA BACA</span>
+          <p id="modal-pronunciation"></p>
+        </div>
+        <div class="info-box info-box-mnemonic">
+          <span class="info-label">JEMBATAN KELEDAI</span>
+          <p id="modal-mnemonic"></p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="brutal-btn btn-accent" id="btn-modal-goto-row">
+          <span>Buka Pelajaran Baris Ini</span>
+          <span class="ico-slot" data-ico="arrow-right" data-size="15"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer">
+    <div class="footer-wave-band" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="footer-brand-group">
+        <span class="jp-hanko jp-hanko-sm jp-text" aria-hidden="true">印</span>
+        <span><strong>KANA·DOJO</strong> — Hiragana · Katakana · Kamus Sehari-hari</span>
+        <span class="footer-motto jp-text" title="Konsistensi adalah kekuatan">継続は力なり</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="icons.js"></script>
+  <script src="data/hiragana.js"></script>
+  <script src="data/katakana.js"></script>
+  <script src="data/dictionary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
