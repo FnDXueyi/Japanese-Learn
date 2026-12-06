@@ -68,6 +68,7 @@
       const payload = {
         script: state.script,
         kanaFont: state.kanaFont,
+        voiceMode: state.voiceMode,
         activeRowByScript: state.activeRowByScript,
         masteredByScript: {
           hiragana: Array.from(state.masteredByScript.hiragana),
@@ -200,6 +201,7 @@
       katakana: new Set((saved.masteredByScript?.katakana || []).filter((id) => validRowIds.has(id))),
     },
     kanaFont: saved.kanaFont === "hand" ? "hand" : "print",
+    voiceMode: saved.voiceMode === "browser" ? "browser" : "natural",
     hideCharRomaji: false,
     hideRowWordRomaji: false,
     hideRowWordMeaning: false,
@@ -338,12 +340,16 @@
   let rowSpeakTimer = null;
   let activeAudioEl = null;
   let speakToken = 0;
-  const audioElCache = new Map();
   const isLocalStatic =
     location.protocol === "file:" ||
     location.hostname === "127.0.0.1" ||
     location.hostname === "localhost";
   let workerTtsOk = !isLocalStatic;
+
+  function applyVoiceMode() {
+    const label = document.getElementById("voice-mode-label");
+    if (label) label.textContent = state.voiceMode === "browser" ? "Browser" : "Natural";
+  }
 
   function scoreJapaneseVoice(v) {
     if (!v || !v.lang || !v.lang.toLowerCase().startsWith("ja")) return -999;
@@ -410,34 +416,25 @@
     return new Promise((resolve, reject) => {
       if (token !== speakToken) return resolve("cancelled");
 
-      let audio = audioElCache.get(url);
-      if (!audio) {
-        audio = new Audio();
-        audio.preload = "auto";
-        audio.src = url;
-        if (audioElCache.size > 160) {
-          const firstKey = audioElCache.keys().next().value;
-          audioElCache.delete(firstKey);
-        }
-        audioElCache.set(url, audio);
-      }
-
-      activeAudioEl = audio;
-      try {
-        audio.pause();
-        audio.currentTime = 0;
-      } catch {
-        // ignore if metadata not loaded yet
-      }
-
+      // Fresh Audio element avoids Chromium non-range seek stalls on replay (HTTP cache still makes replays instant)
+      const audio = new Audio(url);
+      audio.volume = 1.0;
       if ("preservesPitch" in audio) audio.preservesPitch = true;
       else if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
       audio.playbackRate = playbackRate;
+
+      activeAudioEl = audio;
 
       let settled = false;
       const timer = setTimeout(() => {
         if (!settled) {
           settled = true;
+          try {
+            audio.pause();
+          } catch {
+            // ignore
+          }
+          if (activeAudioEl === audio) activeAudioEl = null;
           reject(new Error("Audio load timeout"));
         }
       }, 4500);
@@ -453,7 +450,6 @@
 
       audio.onerror = () => {
         clearTimeout(timer);
-        audioElCache.delete(url);
         if (!settled) {
           settled = true;
           if (activeAudioEl === audio) activeAudioEl = null;
@@ -492,6 +488,7 @@
       utter.lang = "ja-JP";
       utter.rate = rate < 0.8 ? 0.68 : 0.96;
       utter.pitch = 1.0;
+      utter.volume = 1.0;
       if (jaVoice) utter.voice = jaVoice;
       const done = () => {
         if (token === speakToken && onEnd) onEnd();
@@ -519,22 +516,29 @@
       primary === "っ" ? "つ" : primary === "ッ" ? "ツ" : primary.replace(/\s+/g, "");
     const playbackRate = rate < 0.78 ? 0.72 : 1.0;
 
-    // Build ordered list of natural audio URLs
-    const candidateUrls = [];
-    const humanUrl = getHumanKanaUrl(cleanText);
-    if (humanUrl) {
-      candidateUrls.push({ url: humanUrl, isWorker: false });
+    if (state.voiceMode === "browser") {
+      speakBrowserFallback(cleanText, rate, token, onEnd, silentFail);
+      return;
     }
+
+    // Loud, unified Japanese Neural Audio first (sync inside user gesture, full -1.8dB loudness),
+    // with Cloudflare Worker /api/tts & native studio kana MP3 fallbacks.
+    const candidateUrls = [
+      {
+        url: `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encodeURIComponent(cleanText)}`,
+        isWorker: false,
+      },
+    ];
     if (workerTtsOk) {
       candidateUrls.push({
         url: `/api/tts?q=${encodeURIComponent(cleanText)}`,
         isWorker: true,
       });
     }
-    candidateUrls.push({
-      url: `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=${encodeURIComponent(cleanText)}`,
-      isWorker: false,
-    });
+    const humanUrl = getHumanKanaUrl(cleanText);
+    if (humanUrl) {
+      candidateUrls.push({ url: humanUrl, isWorker: false });
+    }
 
     for (const candidate of candidateUrls) {
       if (token !== speakToken) return;
@@ -1966,6 +1970,18 @@
       btn.addEventListener("click", () => switchScript(btn.dataset.script));
     });
 
+    document.getElementById("toggle-voice-btn").addEventListener("click", () => {
+      state.voiceMode = state.voiceMode === "natural" ? "browser" : "natural";
+      applyVoiceMode();
+      saveState();
+      showToast(
+        state.voiceMode === "natural"
+          ? "Mode Suara: Natural Neural Jepang"
+          : "Mode Suara: Browser (Offline)"
+      );
+      speakJapanese(getActiveChar().kana, { rate: 0.92, silentFail: true });
+    });
+
     document.getElementById("toggle-font-btn").addEventListener("click", () => {
       state.kanaFont = state.kanaFont === "print" ? "hand" : "print";
       applyFontMode();
@@ -2545,6 +2561,7 @@
   hydrateStaticIcons();
   applyScriptChrome();
   applyFontMode();
+  applyVoiceMode();
   bindEvents();
   renderLearnView();
 })();

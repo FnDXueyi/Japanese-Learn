@@ -22,7 +22,7 @@
     href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body data-kana-font="print" data-script="hiragana">
   <!-- STATIC JAPANESE AMBIENT ORNAMENTS (SEIGAIHA, TAIYO+TORII, FUJI+WAVES, TATEGAKI SEAL) -->
@@ -119,6 +119,16 @@
             <span class="script-btn-label">Katakana</span>
           </button>
         </div>
+
+        <button
+          type="button"
+          class="tool-pill"
+          id="toggle-voice-btn"
+          title="Ganti mesin suara antara Neural (alami) dan Browser (offline)"
+        >
+          <span class="ico-slot" data-ico="volume" data-size="14"></span>
+          <strong id="voice-mode-label">Natural</strong>
+        </button>
 
         <button
           type="button"
@@ -895,6 +905,6 @@
   <script src="data/hiragana.js"></script>
   <script src="data/katakana.js"></script>
   <script src="data/dictionary.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
