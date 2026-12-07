@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "name": "Limau Kana",
+  "tagline": "Hiragana, katakana, dan kamus harian.",
+  "icon": "/icon.svg",
+  "status": "live",
+  "order": 30
+}
