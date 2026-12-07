@@ -5,86 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta
     name="description"
-    content="Website belajar Hiragana & Katakana baris per baris, kombinasi kata progresif, serta kamus & percakapan sehari-hari Jepang (minimarket, restoran, transportasi) dengan desain dark neobrutalism ramah mobile."
+    content="Belajar Hiragana & Katakana baris per baris, kombinasi kata progresif, serta kamus & percakapan sehari-hari Jepang (minimarket, restoran, transportasi). Ramah mobile, ada mode terang dan gelap."
   />
-  <meta name="theme-color" content="#101217" />
+  <meta name="theme-color" content="#f0f0eb" />
   <meta name="referrer" content="no-referrer" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>KANA·DOJO — Belajar Hiragana, Katakana &amp; Kamus Sehari-hari</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Limau Kana — Belajar Hiragana, Katakana &amp; Kamus Sehari-hari</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%23E6B84C' stroke='%230A0B0E' stroke-width='5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38' font-weight='800' fill='%23121418' font-family='sans-serif'%3E%E3%81%82%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
 
-  <!-- Google Fonts: Space Grotesk, Space Mono, Noto Sans JP (Cetak) & Klee One (Tulis Tangan) -->
+  <!-- Apply the saved or system theme before the first paint, so the page never flashes. -->
+  <script>
+    (function () {
+      var saved = null;
+      try {
+        saved = localStorage.getItem("limau_kana_theme");
+      } catch (e) {
+        // Storage can be blocked (private mode); the system theme still applies.
+      }
+      var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+      document.querySelector('meta[name="theme-color"]').setAttribute("content", dark ? "#0b0c0b" : "#f0f0eb");
+    })();
+  </script>
+
+  <!-- Google Fonts: Geist & Geist Mono (UI), Noto Sans JP (print kana) & Klee One (handwritten kana) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Noto+Sans+JP:wght@400;500;700;900&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Klee+One:wght@600&family=Noto+Sans+JP:wght@400;500;700;900&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body data-kana-font="print" data-script="hiragana">
-  <!-- STATIC JAPANESE AMBIENT ORNAMENTS (SEIGAIHA, TAIYO+TORII, FUJI+WAVES, TATEGAKI SEAL) -->
-  <div class="jp-ambient-layer" aria-hidden="true">
-    <!-- Top-Right: Vermilion Sun, Kasumi Mist Bars, Torii Silhouette & Ume Blossoms -->
-    <svg class="jp-ornament jp-ornament-tr" viewBox="0 0 360 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="248" cy="96" r="68" fill="rgba(234, 125, 103, 0.10)" stroke="rgba(234, 125, 103, 0.30)" stroke-width="2"/>
-      <circle cx="248" cy="96" r="54" stroke="rgba(232, 188, 82, 0.16)" stroke-width="1.2" stroke-dasharray="4 4"/>
-      <!-- Kasumi Mist Bars -->
-      <rect x="130" y="62" width="110" height="10" rx="5" fill="#0f1116" stroke="rgba(232, 188, 82, 0.28)" stroke-width="1.5"/>
-      <rect x="156" y="78" width="68" height="8" rx="4" fill="#0f1116" stroke="rgba(232, 188, 82, 0.20)" stroke-width="1.5"/>
-      <rect x="236" y="126" width="108" height="10" rx="5" fill="#0f1116" stroke="rgba(232, 188, 82, 0.26)" stroke-width="1.5"/>
-      <!-- Minimalist Torii Gate -->
-      <path d="M204 146C228 151 268 151 292 146" stroke="rgba(234, 125, 103, 0.36)" stroke-width="3" stroke-linecap="round"/>
-      <path d="M212 157H284" stroke="rgba(234, 125, 103, 0.30)" stroke-width="2.2" stroke-linecap="round"/>
-      <path d="M224 149V196M272 149V196M248 149V157" stroke="rgba(234, 125, 103, 0.30)" stroke-width="2.2" stroke-linecap="round"/>
-      <!-- Static Sakura / Ume Motifs -->
-      <g stroke="rgba(232, 188, 82, 0.28)" stroke-width="1.4">
-        <circle cx="116" cy="112" r="5"/><circle cx="116" cy="112" r="1.5" fill="rgba(232, 188, 82, 0.28)"/>
-        <circle cx="148" cy="148" r="4"/><circle cx="316" cy="176" r="4.5"/>
-      </g>
-    </svg>
-
-    <!-- Bottom-Left: Geometric Mt. Fuji & Layered Seigaiha Waves -->
-    <svg class="jp-ornament jp-ornament-bl" viewBox="0 0 400 230" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Mt. Fuji Silhouette -->
-      <path d="M28 182L118 68H154L244 182" stroke="rgba(111, 182, 227, 0.26)" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M97 95L118 68H154L175 95L158 88L145 98L136 87L123 97L111 89Z" fill="rgba(241, 236, 227, 0.07)" stroke="rgba(241, 236, 227, 0.24)" stroke-width="1.5" stroke-linejoin="round"/>
-      <!-- Kasumi Mist Bar -->
-      <rect x="172" y="106" width="114" height="9" rx="4.5" fill="#0f1116" stroke="rgba(111, 182, 227, 0.24)" stroke-width="1.5"/>
-      <!-- Layered Static Seigaiha Wave Fans -->
-      <g stroke="rgba(232, 188, 82, 0.25)" stroke-width="1.5">
-        <path d="M-10 230V210A44 44 0 0 1 78 210A44 44 0 0 1 166 210A44 44 0 0 1 254 210A44 44 0 0 1 342 210V230Z" fill="#0f1116"/>
-        <path d="M2 210A32 32 0 0 1 66 210M90 210A32 32 0 0 1 154 210M178 210A32 32 0 0 1 242 210M266 210A32 32 0 0 1 330 210"/>
-        <path d="M14 210A20 20 0 0 1 54 210M102 210A20 20 0 0 1 142 210M190 210A20 20 0 0 1 230 210M278 210A20 20 0 0 1 318 210"/>
-      </g>
-      <g stroke="rgba(111, 182, 227, 0.24)" stroke-width="1.5">
-        <path d="M34 230A44 44 0 0 1 122 230A44 44 0 0 1 210 230A44 44 0 0 1 298 230" fill="#0f1116"/>
-        <path d="M46 230A32 32 0 0 1 110 230M134 230A32 32 0 0 1 198 230M222 230A32 32 0 0 1 286 230"/>
-      </g>
-    </svg>
-
-    <!-- Wide-Screen Vertical Woodblock Cartouche + Hanko Seal -->
-    <div class="jp-tategaki-stamp">
-      <span class="jp-tategaki-text jp-text">仮名道場・日本語</span>
-      <span class="jp-hanko jp-text">道</span>
-    </div>
-  </div>
-
   <!-- TOP NAVIGATION -->
   <header class="topbar">
     <div class="topbar-inner">
-      <button type="button" class="brand" id="brand-home" aria-label="Kembali ke Baris per Baris">
-        <span class="brand-badge jp-text" id="brand-badge-char" aria-hidden="true">あ</span>
+      <button type="button" class="brand" id="brand-home" aria-label="Limau Kana, kembali ke Baris per Baris">
+        <!-- Limau Kana mark: a flashcard with the Limau slice as a clasp. Still a draft drawing. -->
+        <svg class="brand-mark" viewBox="192 192 640 640" aria-hidden="true" focusable="false">
+          <mask id="limau-kana-mark-mask">
+            <g transform="translate(-29 8)">
+              <rect x="290" y="330" width="380" height="470" rx="64" fill="#fff" />
+              <g fill="#000">
+                <rect x="250" y="547" width="460" height="36" rx="18" />
+                <!-- The clear gap between the card and the slice. -->
+                <circle cx="670" cy="330" r="145" />
+              </g>
+              <circle cx="670" cy="330" r="122" fill="#fff" />
+              <circle cx="670" cy="330" r="102" fill="#000" />
+              <path
+                transform="translate(670 330) scale(0.31) translate(-512 -512)"
+                d="M548.00 437.25L548.00 262.58A252 252 0 0 1 684.56 328.35ZM592.89 493.54L729.45 384.64A252 252 0 0 1 763.17 532.40ZM576.87 563.73L747.15 602.60A252 252 0 0 1 652.65 721.10ZM512.00 594.97L587.78 752.34A252 252 0 0 1 436.22 752.34ZM447.13 563.73L371.35 721.10A252 252 0 0 1 276.85 602.60ZM431.11 493.54L260.83 532.40A252 252 0 0 1 294.55 384.64ZM476.00 437.25L339.44 328.35A252 252 0 0 1 476.00 262.58Z"
+                fill="#fff"
+                stroke="#fff"
+                stroke-width="44"
+                stroke-linejoin="round"
+              />
+            </g>
+          </mask>
+          <rect x="192" y="192" width="640" height="640" fill="currentColor" mask="url(#limau-kana-mark-mask)" />
+        </svg>
         <span class="brand-copy">
-          <span class="brand-name">KANA·DOJO</span>
-          <span class="brand-sub" id="brand-sub-text">ひらがな · STUDIO</span>
+          <span class="brand-name">Limau Kana</span>
+          <span class="brand-sub" id="brand-sub-text">Hiragana</span>
         </span>
       </button>
 
       <!-- Desktop Recessed Navigation Dock -->
       <nav class="main-nav" aria-label="Navigasi utama">
+        <span class="nav-indicator" aria-hidden="true"></span>
         <button type="button" class="nav-btn is-active" data-view="learn">
           <span class="ico-slot" data-ico="nav-rows" data-size="15"></span>
           <span>Baris</span>
@@ -110,6 +102,7 @@
       <!-- Right Utility Controls -->
       <div class="topbar-tools">
         <div class="script-switcher" role="group" aria-label="Pilih aksara Hiragana atau Katakana">
+          <span class="nav-indicator" aria-hidden="true"></span>
           <button type="button" class="script-btn is-active" data-script="hiragana" aria-pressed="true">
             <span class="jp-text">あ</span>
             <span class="script-btn-label">Hiragana</span>
@@ -138,6 +131,16 @@
         >
           <span class="ico-slot" data-ico="font" data-size="14"></span>
           <strong id="font-mode-label">Cetak</strong>
+        </button>
+
+        <button
+          type="button"
+          class="tool-pill tool-pill-icon"
+          id="toggle-theme-btn"
+          aria-label="Ganti ke mode gelap"
+          title="Ganti mode terang atau gelap"
+        >
+          <span class="ico-slot" id="theme-ico" data-ico="moon" data-size="16"></span>
         </button>
 
         <div class="progress-chip" id="global-progress-chip" title="Progres baris dikuasai">
@@ -311,7 +314,6 @@
               </div>
               <div class="canvas-wrap">
                 <div class="canvas-corners" aria-hidden="true"></div>
-                <span class="jp-hanko jp-hanko-sm canvas-hanko jp-text" aria-hidden="true">書</span>
                 <div class="canvas-guide-grid" aria-hidden="true"></div>
                 <span class="canvas-watermark jp-text" id="canvas-watermark" aria-hidden="true">あ</span>
                 <canvas id="draw-canvas" width="260" height="260" aria-label="Kanvas latihan menulis huruf Jepang"></canvas>
@@ -505,7 +507,7 @@
             <div class="eyebrow-bar">
               <span class="tag-pill tag-mint">KAMUS PRAKTIS</span>
               <span class="eyebrow-sep" aria-hidden="true">/</span>
-              <span class="eyebrow-mono" id="dict-total-badge">136 Entri · 7 Situasi</span>
+              <span class="eyebrow-mono" id="dict-total-badge">313 Entri · 12 Situasi</span>
             </div>
             <h1 class="page-title" id="dict-cat-title">Minimarket (Konbini) · コンビニ</h1>
             <p class="muted-note" id="dict-cat-desc"></p>
@@ -824,6 +826,7 @@
 
   <!-- MOBILE BOTTOM NAVIGATION BAR (CUSTOM SVG ICONS) -->
   <nav class="mobile-bottom-nav" aria-label="Navigasi mobile">
+    <span class="nav-indicator nav-indicator-bar" aria-hidden="true"></span>
     <button type="button" class="mnav-btn is-active" data-view="learn">
       <span class="mnav-icon"><span class="ico-slot" data-ico="nav-rows" data-size="20"></span></span>
       <span class="mnav-label">Baris</span>
@@ -891,20 +894,36 @@
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <footer class="site-footer">
-    <div class="footer-wave-band" aria-hidden="true"></div>
     <div class="footer-inner">
       <div class="footer-brand-group">
-        <span class="jp-hanko jp-hanko-sm jp-text" aria-hidden="true">印</span>
-        <span><strong>KANA·DOJO</strong> — Hiragana · Katakana · Kamus Sehari-hari</span>
+        <span><strong>Limau Kana</strong> · Hiragana, Katakana &amp; Kamus Sehari-hari</span>
         <span class="footer-motto jp-text" title="Konsistensi adalah kekuatan">継続は力なり</span>
       </div>
+      <a class="footer-signature" href="https://limau.app">
+        <!-- Limau umbrella mark: a quiet signature in the text colour, never lime. -->
+        <svg class="limau-mark" viewBox="184 184 656 656" aria-hidden="true" focusable="false">
+          <mask id="limau-mark-mask">
+            <circle cx="512" cy="512" r="328" fill="#fff" />
+            <circle cx="512" cy="512" r="300" fill="#000" />
+            <path
+              d="M548.00 437.25L548.00 262.58A252 252 0 0 1 684.56 328.35ZM592.89 493.54L729.45 384.64A252 252 0 0 1 763.17 532.40ZM576.87 563.73L747.15 602.60A252 252 0 0 1 652.65 721.10ZM512.00 594.97L587.78 752.34A252 252 0 0 1 436.22 752.34ZM447.13 563.73L371.35 721.10A252 252 0 0 1 276.85 602.60ZM431.11 493.54L260.83 532.40A252 252 0 0 1 294.55 384.64ZM476.00 437.25L339.44 328.35A252 252 0 0 1 476.00 262.58Z"
+              fill="#fff"
+              stroke="#fff"
+              stroke-width="52"
+              stroke-linejoin="round"
+            />
+          </mask>
+          <rect x="184" y="184" width="656" height="656" fill="currentColor" mask="url(#limau-mark-mask)" />
+        </svg>
+        Produk lain dari Limau
+      </a>
     </div>
   </footer>
 
-  <script src="icons.js"></script>
-  <script src="data/hiragana.js"></script>
-  <script src="data/katakana.js"></script>
-  <script src="data/dictionary.js"></script>
-  <script src="app.js?v=3"></script>
+  <script src="icons.js?v=2"></script>
+  <script src="data/hiragana.js?v=2"></script>
+  <script src="data/katakana.js?v=2"></script>
+  <script src="data/dictionary.js?v=2"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

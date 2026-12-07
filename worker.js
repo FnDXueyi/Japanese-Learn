@@ -1,5 +1,5 @@
 /**
- * KANA·DOJO — Cloudflare Worker (Static Assets + Edge-Cached Natural Japanese TTS)
+ * Limau Kana — Cloudflare Worker (Static Assets + Edge-Cached Natural Japanese TTS)
  * Static files are served directly by Cloudflare Assets; only /api/tts invokes this Worker.
  */
 export default {

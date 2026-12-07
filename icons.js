@@ -1,5 +1,5 @@
 /**
- * KANA·DOJO — Custom Geometric Brutalist SVG Icon Set
+ * Limau Kana — Custom Geometric SVG Icon Set
  * Crisp 24x24 viewBox, uniform 2px–2.2px strokes, zero external dependencies.
  */
 (function () {
@@ -87,8 +87,20 @@
       '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
     "cat-verbs":
       '<path d="M13 2 4.5 13.5H12L11 22l8.5-11.5H12z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
     "cat-survival":
       '<path d="M12 3 4.5 6.2v5.3c0 4.6 3.2 8.4 7.5 9.8 4.3-1.4 7.5-5.2 7.5-9.8V6.2z"/><path d="M12 8.5v6M9 11.5h6"/>',
+    "cat-intro":
+      '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.5a3.4 3.4 0 0 1 6.4 0M14.5 10h4M14.5 13.5h3"/>',
+    "cat-shopping":
+      '<path d="M15.5 3.5 21 6.5l-2 4-2.5-1.2v11.2h-9V9.3L5 10.5l-2-4 5.5-3a3.5 3.5 0 0 0 7 0z"/>',
+    "cat-health":
+      '<path d="M5.36 13.7 13.7 5.36a3.5 3.5 0 0 1 4.94 4.94L10.3 18.64a3.5 3.5 0 0 1-4.94-4.94z"/><path d="M9.5 9.5l5 5"/>',
+    "cat-weather":
+      '<path d="M7 16a4 4 0 0 1-.6-7.95A5.5 5.5 0 0 1 17 7a4.5 4.5 0 0 1 0 9z"/><path d="M8 19.5l-1 2M12.5 19.5l-1 2M17 19.5l-1 2"/>',
+    "cat-family":
+      '<circle cx="9" cy="7.5" r="3"/><path d="M3 19.5a6 6 0 0 1 12 0"/><circle cx="17" cy="10" r="2.2"/><path d="M17 14.5a4 4 0 0 1 4 4v1"/>',
   };
 
   function getIconSvg(name, { size = 18, cls = "" } = {}) {

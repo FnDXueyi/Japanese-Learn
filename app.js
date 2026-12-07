@@ -1,5 +1,5 @@
 /**
- * KANA·DOJO — Interactive Hiragana, Katakana & Daily Japanese Learning Engine
+ * Limau Kana — Interactive Hiragana, Katakana & Daily Japanese Learning Engine
  * Pure Vanilla JS (Zero dependencies, Custom SVG Icons, Cloudflare Pages Ready)
  */
 (function () {
@@ -278,10 +278,6 @@
   function getActiveChar() {
     const row = getActiveRow();
     return row.chars[state.selectedCharIndex] || row.chars[0];
-  }
-
-  function setRowAccentVar(color) {
-    document.documentElement.style.setProperty("--row-accent", color || "#E8BC52");
   }
 
   // =========================================================================
@@ -577,16 +573,15 @@
     const isKata = state.script === "katakana";
     document.body.setAttribute("data-script", state.script);
 
-    document.getElementById("brand-badge-char").textContent = isKata ? "ア" : "あ";
-    document.getElementById("brand-sub-text").textContent = isKata
-      ? "カタカナ · STUDIO"
-      : "ひらがな · STUDIO";
+    document.getElementById("brand-sub-text").textContent = isKata ? "Katakana" : "Hiragana";
 
     document.querySelectorAll(".script-btn").forEach((btn) => {
       const active = btn.dataset.script === state.script;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", String(active));
     });
+    const switcher = document.querySelector(".script-switcher");
+    if (switcher) placeNavIndicator(switcher);
   }
 
   function applyFontMode() {
@@ -594,6 +589,59 @@
     document.getElementById("font-mode-label").textContent =
       state.kanaFont === "hand" ? "Tulis" : "Cetak";
   }
+
+  // Theme: the inline script in <head> sets the first theme before paint.
+  // These functions keep the toggle, the browser bar colour and the saved choice in step.
+  const THEME_KEY = "limau_kana_theme";
+  const THEME_BAR_COLORS = { light: "#f0f0eb", dark: "#0b0c0b" };
+  const systemDarkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function getSavedTheme() {
+    try {
+      const value = localStorage.getItem(THEME_KEY);
+      return value === "dark" || value === "light" ? value : null;
+    } catch {
+      // Storage is blocked (private mode): act as if no theme was picked.
+      return null;
+    }
+  }
+
+  function getCurrentTheme() {
+    return document.documentElement.classList.contains("dark") ? "dark" : "light";
+  }
+
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    const root = document.documentElement;
+    // Without this, elements with colour transitions fade while the rest snap,
+    // so the page changes theme in two steps. Turn transitions off for one frame.
+    root.classList.add("theme-switching");
+    root.classList.toggle("dark", isDark);
+    void root.offsetWidth;
+    requestAnimationFrame(() => root.classList.remove("theme-switching"));
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_BAR_COLORS[theme]);
+    document
+      .getElementById("toggle-theme-btn")
+      .setAttribute("aria-label", isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
+    document.getElementById("theme-ico").innerHTML = ico(isDark ? "sun" : "moon", 16);
+  }
+
+  function toggleTheme() {
+    const next = getCurrentTheme() === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      // Storage is blocked: the choice lasts for this visit only.
+    }
+    showToast(next === "dark" ? "Mode gelap aktif" : "Mode terang aktif");
+  }
+
+  // Follow the device theme until the user picks one.
+  systemDarkQuery.addEventListener("change", (e) => {
+    if (!getSavedTheme()) applyTheme(e.matches ? "dark" : "light");
+  });
 
   function updateGlobalProgress() {
     const hDone = state.masteredByScript.hiragana.size;
@@ -645,6 +693,48 @@
   // =========================================================================
   // NAVIGATION / VIEW SWITCHING
   // =========================================================================
+  const NAV_INDICATOR_CONTAINERS = [".main-nav", ".script-switcher", ".mobile-bottom-nav"];
+  // The mobile marker is a short bar over the middle 40% of the active tab.
+  const BAR_WIDTH_RATIO = 0.4;
+
+  // Moves the sliding pill (or bar) of one nav to its active item.
+  // Without `animate` it jumps there, for the first placement and for resizes.
+  function placeNavIndicator(container, { animate = true } = {}) {
+    const indicator = container.querySelector(".nav-indicator");
+    const active = container.querySelector(".is-active");
+    if (!indicator || !active || !active.offsetWidth) return;
+
+    const isBar = indicator.classList.contains("nav-indicator-bar");
+    const width = isBar ? active.offsetWidth * BAR_WIDTH_RATIO : active.offsetWidth;
+    const x = isBar ? active.offsetLeft + (active.offsetWidth - width) / 2 : active.offsetLeft;
+
+    indicator.classList.toggle("no-motion", !animate || !indicator.classList.contains("is-ready"));
+    indicator.style.setProperty("--indicator-x", `${x}px`);
+    indicator.style.setProperty("--indicator-y", isBar ? "0px" : `${active.offsetTop}px`);
+    indicator.style.setProperty("--indicator-w", `${width}px`);
+    indicator.style.setProperty("--indicator-h", isBar ? "3px" : `${active.offsetHeight}px`);
+    indicator.classList.add("is-ready");
+  }
+
+  function placeAllNavIndicators(options) {
+    NAV_INDICATOR_CONTAINERS.forEach((selector) => {
+      const container = document.querySelector(selector);
+      if (container) placeNavIndicator(container, options);
+    });
+  }
+
+  // Button widths change when fonts load and when a breakpoint shows or hides a nav.
+  function watchNavIndicatorSizes() {
+    if (!("ResizeObserver" in window)) return;
+    const observer = new ResizeObserver((entries) => {
+      entries.forEach((entry) => placeNavIndicator(entry.target, { animate: false }));
+    });
+    NAV_INDICATOR_CONTAINERS.forEach((selector) => {
+      const container = document.querySelector(selector);
+      if (container) observer.observe(container);
+    });
+  }
+
   function switchView(viewName) {
     stopSpeakingRow();
     state.view = viewName;
@@ -655,6 +745,7 @@
     document.querySelectorAll(".nav-btn, .mnav-btn").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.view === viewName);
     });
+    placeAllNavIndicators();
 
     if (viewName === "learn") renderLearnView();
     else if (viewName === "words") renderWordLab();
@@ -663,7 +754,8 @@
       if (!state.quizSession) renderQuizSetup();
     } else if (viewName === "chart") renderChartView();
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    // Instant: the content has already changed, so a smooth scroll only drags the new view.
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   // =========================================================================
@@ -693,7 +785,6 @@
             type="button"
             class="row-nav-item ${isActive ? "is-active" : ""} ${isMastered ? "is-mastered" : ""}"
             data-row-id="${row.id}"
-            style="--row-accent: ${row.accent}"
           >
             <span class="row-nav-left">
               <span class="row-nav-kana jp-text">${escapeHtml(badgeKana)}</span>
@@ -724,7 +815,6 @@
     const rowIdx = data.ROWS.findIndex((r) => r.id === row.id);
     if (state.selectedCharIndex >= row.chars.length) state.selectedCharIndex = 0;
 
-    setRowAccentVar(row.accent);
     renderRowSidebar();
     updateGlobalProgress();
 
@@ -933,10 +1023,10 @@
       canvasEl.setPointerCapture(e.pointerId);
       isDrawing = true;
       lastPt = getCanvasPoint(e);
-      const accent =
-        getComputedStyle(document.documentElement).getPropertyValue("--row-accent").trim() || "#E8BC52";
-      ctx.strokeStyle = accent;
-      ctx.fillStyle = accent;
+      // Read the ink colour on each stroke, so new strokes follow the current theme.
+      const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#111311";
+      ctx.strokeStyle = ink;
+      ctx.fillStyle = ink;
       ctx.beginPath();
       ctx.arc(lastPt.x, lastPt.y, ctx.lineWidth / 2, 0, Math.PI * 2);
       ctx.fill();
@@ -1213,7 +1303,6 @@
     }
 
     // Streamlined Hero Title & Description
-    const heroCard = document.querySelector(".dict-hero-card");
     const titleEl = document.getElementById("dict-cat-title");
     const descEl = document.getElementById("dict-cat-desc");
 
@@ -1221,17 +1310,14 @@
       titleEl.textContent = "Semua Kosakata & Percakapan Sehari-hari";
       descEl.textContent =
         "Jelajahi seluruh kosakata harian, belanja minimarket (Konbini), salam, restoran, stasiun, angka, dan situasi darurat.";
-      heroCard.style.borderTopColor = "var(--accent-mint)";
     } else if (state.dictCategory === "favorites") {
       titleEl.textContent = "Daftar Favorit Saya";
       descEl.textContent =
         "Kosakata atau kalimat pilihan yang kamu tandai dengan ikon bintang untuk latihan ulang cepat.";
-      heroCard.style.borderTopColor = "var(--accent-amber)";
     } else {
       const cat = DICT.CATEGORIES.find((c) => c.id === state.dictCategory) || DICT.CATEGORIES[0];
       titleEl.textContent = `${cat.title} · ${cat.jpTitle}`;
       descEl.textContent = cat.description;
-      heroCard.style.borderTopColor = cat.accent;
     }
 
     // Type filter sync
@@ -1456,7 +1542,58 @@
     return queue;
   }
 
+  // Typed answers are checked while the learner types. A correct answer moves on by itself
+  // after a short pause, so the feedback and the meaning can still be read.
+  const AUTO_NEXT_DELAY_MS = 2000;
+  // An Enter pressed right after the auto-check is the learner's habit, not a request to skip.
+  const ENTER_GRACE_MS = 400;
+  let quizAutoNextTimer = null;
+
+  function isTypedQuizType(type) {
+    return type === "type-kana" || type === "read-word";
+  }
+
+  function clearQuizAutoNext() {
+    if (quizAutoNextTimer) {
+      clearTimeout(quizAutoNextTimer);
+      quizAutoNextTimer = null;
+    }
+    document.getElementById("btn-quiz-next").classList.remove("is-auto-next");
+  }
+
+  // A short word that uses this kana, preferably from the kana's own row.
+  function findExampleWord(item) {
+    const words = WORDS_BY_SCRIPT[item.script || state.script] || [];
+    const matches = words.filter((w) => w.tokens.includes(item.kana));
+    if (!matches.length) return null;
+    const sameRow = matches.filter((w) => w.sourceRowId === item.rowId);
+    const pool = sameRow.length ? sameRow : matches;
+    return pool.reduce((best, w) => (w.kana.length < best.kana.length ? w : best), pool[0]);
+  }
+
+  // Each line is { label, text }. Built with DOM nodes so data text is never parsed as HTML.
+  function setFeedbackDetail(lines) {
+    const detail = document.getElementById("feedback-detail");
+    detail.replaceChildren(
+      ...lines
+        .filter((line) => line.text)
+        .map((line) => {
+          const row = document.createElement("span");
+          row.className = "feedback-line";
+          const label = document.createElement("span");
+          label.className = "feedback-label";
+          label.textContent = line.label;
+          const text = document.createElement("span");
+          text.textContent = line.text;
+          if (line.jp) text.className = "jp-text";
+          row.append(label, text);
+          return row;
+        })
+    );
+  }
+
   function startQuiz(customPool = null) {
+    clearQuizAutoNext();
     const pool = customPool || getQuizPool();
     if (!pool.length) {
       showToast("Tidak ada soal di cakupan yang dipilih.");
@@ -1529,9 +1666,11 @@
       s.queue.push(...shuffleArray(s.pool));
     }
 
+    clearQuizAutoNext();
     const item = s.queue[s.index];
     s.currentItem = item;
     s.locked = false;
+    s.autoCheckedAt = 0;
 
     const progLabel = document.getElementById("quiz-progress-label");
     progLabel.textContent = s.total > 0 ? `Soal ${s.index + 1} / ${s.total}` : `Soal #${s.index + 1} (Endless)`;
@@ -1553,6 +1692,7 @@
     feedback.hidden = true;
     subPromptEl.hidden = true;
     promptEl.className = "quiz-prompt jp-text";
+    typeInput.classList.remove("is-correct", "is-wrong");
 
     if (s.type === "kana-to-romaji") {
       tagEl.textContent = item.script === "katakana" ? "KATAKANA → ROMAJI" : "HIRAGANA → ROMAJI";
@@ -1627,8 +1767,7 @@
       tagEl.textContent = "BACA KOMBINASI KATA";
       promptEl.className = "quiz-prompt jp-text is-word";
       promptEl.textContent = item.kana;
-      subPromptEl.hidden = false;
-      subPromptEl.textContent = `Arti: "${item.meaning}"`;
+      // The meaning stays hidden until the answer is checked, so it cannot give the reading away.
       choicesGrid.hidden = true;
       typeForm.hidden = false;
       typeInput.value = "";
@@ -1723,7 +1862,17 @@
 
     inputEl.disabled = true;
     const isCorrect = checkTypedAnswer(val, s.currentItem, s.type);
+    inputEl.classList.add(isCorrect ? "is-correct" : "is-wrong");
     finalizeQuestionResult(isCorrect);
+  }
+
+  // Called on every keystroke. Only a correct answer is accepted here; a wrong one waits for Enter.
+  function autoCheckTypedAnswer(e) {
+    const s = state.quizSession;
+    if (!s || s.locked || !isTypedQuizType(s.type) || e.isComposing) return;
+    if (!checkTypedAnswer(e.target.value, s.currentItem, s.type)) return;
+    s.autoCheckedAt = Date.now();
+    submitTypedAnswer();
   }
 
   function finalizeQuestionResult(isCorrect) {
@@ -1757,24 +1906,50 @@
     const expectedLabel = item.displayRomaji || item.romaji;
 
     if (s.type === "dict-meaning") {
-      title.textContent = isCorrect ? "Tepat!" : `Belum tepat — artinya: ${item.meaning}`;
-      detail.textContent = `${item.kana} (${item.romaji})${item.note ? ` · ${item.note}` : ""}`;
+      title.textContent = isCorrect ? "Benar!" : "Belum tepat";
+      setFeedbackDetail([
+        { label: "Arti", text: item.meaning },
+        { label: "Dibaca", text: `${item.kana} (${item.romaji})`, jp: true },
+        { label: "Catatan", text: item.note },
+      ]);
     } else if (s.type === "read-word") {
-      title.textContent = isCorrect ? "Tepat!" : `Kurang tepat — jawabannya: ${expectedLabel}`;
-      detail.textContent = `${item.kana} (${expectedLabel}) = ${item.meaning}`;
+      title.textContent = isCorrect ? "Benar!" : `Belum tepat — dibaca "${expectedLabel}"`;
+      setFeedbackDetail([
+        { label: "Arti", text: item.meaning },
+        { label: "Dibaca", text: `${item.kana} (${expectedLabel})`, jp: true },
+      ]);
     } else {
       title.textContent = isCorrect ? "Benar!" : `Belum tepat — ${item.kana} dibaca "${expectedLabel}"`;
-      detail.textContent = item.mnemonic || item.pronunciation || "";
+      const example = findExampleWord(item);
+      setFeedbackDetail([
+        {
+          label: "Contoh",
+          text: example ? `${example.kana} (${example.romaji}) = ${example.meaning}` : "",
+          jp: true,
+        },
+        { label: "Ingat", text: item.mnemonic || item.pronunciation || "" },
+      ]);
     }
 
-    document.getElementById("quiz-next-label").textContent =
-      s.total > 0 && s.index + 1 >= s.total ? "Lihat Hasil" : "Lanjut (Enter)";
-    document.getElementById("btn-quiz-next").focus();
+    const isLast = s.total > 0 && s.index + 1 >= s.total;
+    document.getElementById("quiz-next-label").textContent = isLast ? "Lihat Hasil" : "Lanjut (Enter)";
+    const nextBtn = document.getElementById("btn-quiz-next");
+    nextBtn.focus();
+
+    if (isCorrect && isTypedQuizType(s.type)) {
+      nextBtn.style.setProperty("--auto-next-ms", `${AUTO_NEXT_DELAY_MS}ms`);
+      nextBtn.classList.add("is-auto-next");
+      quizAutoNextTimer = setTimeout(() => {
+        quizAutoNextTimer = null;
+        nextQuizQuestion();
+      }, AUTO_NEXT_DELAY_MS);
+    }
   }
 
   function nextQuizQuestion() {
     const s = state.quizSession;
     if (!s || !s.locked) return;
+    clearQuizAutoNext();
     s.index++;
     renderQuizQuestion();
   }
@@ -1782,6 +1957,7 @@
   function finishQuiz() {
     const s = state.quizSession;
     if (!s) return;
+    clearQuizAutoNext();
 
     document.getElementById("quiz-active-panel").hidden = true;
     document.getElementById("quiz-result-panel").hidden = false;
@@ -1981,6 +2157,8 @@
       );
       speakJapanese(getActiveChar().kana, { rate: 0.92, silentFail: true });
     });
+
+    document.getElementById("toggle-theme-btn").addEventListener("click", toggleTheme);
 
     document.getElementById("toggle-font-btn").addEventListener("click", () => {
       state.kanaFont = state.kanaFont === "print" ? "hand" : "print";
@@ -2426,6 +2604,7 @@
     document.getElementById("btn-start-quiz").addEventListener("click", () => startQuiz());
 
     document.getElementById("btn-exit-quiz").addEventListener("click", () => {
+      clearQuizAutoNext();
       if (state.quizSession && state.quizSession.answered > 0) {
         finishQuiz();
       } else {
@@ -2444,6 +2623,8 @@
       e.preventDefault();
       submitTypedAnswer();
     });
+
+    document.getElementById("quiz-type-input").addEventListener("input", autoCheckTypedAnswer);
 
     document.getElementById("btn-quiz-next").addEventListener("click", nextQuizQuestion);
 
@@ -2534,6 +2715,7 @@
         const s = state.quizSession;
         if (s.locked && e.key === "Enter") {
           e.preventDefault();
+          if (s.autoCheckedAt && Date.now() - s.autoCheckedAt < ENTER_GRACE_MS) return;
           nextQuizQuestion();
           return;
         }
@@ -2559,9 +2741,12 @@
   // BOOTSTRAP
   // =========================================================================
   hydrateStaticIcons();
+  applyTheme(getCurrentTheme());
   applyScriptChrome();
   applyFontMode();
   applyVoiceMode();
   bindEvents();
   renderLearnView();
+  placeAllNavIndicators({ animate: false });
+  watchNavIndicatorSizes();
 })();
