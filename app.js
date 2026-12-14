@@ -69,6 +69,7 @@
         script: state.script,
         kanaFont: state.kanaFont,
         voiceMode: state.voiceMode,
+        muted: state.muted,
         activeRowByScript: state.activeRowByScript,
         masteredByScript: {
           hiragana: Array.from(state.masteredByScript.hiragana),
@@ -202,6 +203,7 @@
     },
     kanaFont: saved.kanaFont === "hand" ? "hand" : "print",
     voiceMode: saved.voiceMode === "browser" ? "browser" : "natural",
+    muted: saved.muted === true,
     hideCharRomaji: false,
     hideRowWordRomaji: false,
     hideRowWordMeaning: false,
@@ -345,6 +347,25 @@
   function applyVoiceMode() {
     const label = document.getElementById("voice-mode-label");
     if (label) label.textContent = state.voiceMode === "browser" ? "Browser" : "Natural";
+  }
+
+  function applyMuteMode() {
+    const btn = document.getElementById("toggle-mute-btn");
+    btn.setAttribute("aria-pressed", String(state.muted));
+    btn.setAttribute("aria-label", state.muted ? "Nyalakan suara" : "Matikan suara");
+    document.getElementById("mute-ico").innerHTML = ico(state.muted ? "volume-off" : "volume", 16);
+  }
+
+  function toggleMute() {
+    state.muted = !state.muted;
+    if (state.muted) stopSpeakingRow();
+    applyMuteMode();
+    saveState();
+    showToast(state.muted ? "Suara dimatikan" : "Suara dinyalakan");
+  }
+
+  function showMutedHint() {
+    showToast("Suara sedang dimatikan. Klik ikon speaker di atas untuk menyalakan.");
   }
 
   function scoreJapaneseVoice(v) {
@@ -499,6 +520,11 @@
 
   async function speakJapanese(text, { rate = 0.92, onEnd = null, silentFail = false } = {}) {
     stopActiveAudio();
+    if (state.muted) {
+      // Auto-play calls use silentFail. Only a direct click on a speaker control gets the hint.
+      if (!silentFail) showMutedHint();
+      return;
+    }
     const token = speakToken;
     const raw = String(text || "").trim();
     if (!raw) {
@@ -950,6 +976,10 @@
   function playCurrentRowSequentially() {
     if (state.isSpeakingRow) {
       stopSpeakingRow();
+      return;
+    }
+    if (state.muted) {
+      showMutedHint();
       return;
     }
     const row = getActiveRow();
@@ -2158,6 +2188,7 @@
       speakJapanese(getActiveChar().kana, { rate: 0.92, silentFail: true });
     });
 
+    document.getElementById("toggle-mute-btn").addEventListener("click", toggleMute);
     document.getElementById("toggle-theme-btn").addEventListener("click", toggleTheme);
 
     document.getElementById("toggle-font-btn").addEventListener("click", () => {
@@ -2745,6 +2776,7 @@
   applyScriptChrome();
   applyFontMode();
   applyVoiceMode();
+  applyMuteMode();
   bindEvents();
   renderLearnView();
   placeAllNavIndicators({ animate: false });

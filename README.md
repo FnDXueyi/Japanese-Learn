@@ -34,6 +34,7 @@ Dibangun dengan **stack paling ringan** (HTML + CSS + Vanilla JS murni, **0 depe
 6. **Dukungan Mobile & PWA**
    - Fixed **Bottom Navigation Bar** ergonomis di layar HP (`<= 860px`), bar baris geser horizontal, kanvas tulis anti-scroll (`touch-action: none`), dan `manifest.json` untuk *Add to Home Screen*.
    - **Mode terang & gelap**: awalnya mengikuti setting device, lalu bisa diganti lewat tombol di topbar (pilihan disimpan di `localStorage`).
+   - **Mute suara**: tombol speaker di topbar mematikan semua suara, termasuk tombol audio. Pilihan disimpan di `localStorage`.
 
 ---
 
